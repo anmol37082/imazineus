@@ -13,8 +13,8 @@
 /* Wider dashboard canvas with compact, responsive page gutters. */
 .shell{width:min(100%,1720px);max-width:none;padding-inline:clamp(20px,4vw,64px)}
 .topbar{height:112px}
-.brand{transform:translateX(-80px)}
-.brandMark{width:min(320px,26vw);height:70px;transform:none}
+.brand{transform:none}
+.brandMark{width:min(250px,22vw);height:54px;transform:none}
 .topRight{transform:translateX(24px)}
 .hero{padding:58px 0 42px;gap:32px}
 .hero h1{font-size:clamp(38px,4vw,56px);letter-spacing:-1.8px}
