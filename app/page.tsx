@@ -12,6 +12,10 @@ const jsonResponse = async (response: Response) => {
 };
 
 export default function Home(){
+ const [authenticated,setAuthenticated]=useState(false);
+ const [authReady,setAuthReady]=useState(false);
+ const [authPin,setAuthPin]=useState("");
+ const [authError,setAuthError]=useState("");
  const [disks,setDisks]=useState<Disk[]>([]);
  const [loading,setLoading]=useState(true);
  const [showAdd,setShowAdd]=useState(false);
@@ -53,7 +57,32 @@ export default function Home(){
      setFiles(j.files||[]);
    }catch(e:any){setError(e.message||"Could not load files")}finally{setFilesLoading(false)}
  }
- useEffect(()=>{refresh()},[]);
+ useEffect(()=>{
+   const checkTabSession=async()=>{
+     if(sessionStorage.getItem("imazine-tab-unlocked")!=="1"){
+       setLoading(false);setAuthReady(true);return;
+     }
+     try{
+       const response=await fetch("/api/auth");
+       const result=await jsonResponse(response);
+       if(result.authenticated){setAuthenticated(true);await refresh()}
+       else sessionStorage.removeItem("imazine-tab-unlocked");
+     }catch{sessionStorage.removeItem("imazine-tab-unlocked")}
+     setAuthReady(true);
+   };
+   checkTabSession();
+ },[]);
+
+ async function unlockDashboard(e:React.FormEvent){
+   e.preventDefault();setAuthError("");
+   try{
+     const response=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:authPin})});
+     const result=await jsonResponse(response);
+     if(!response.ok){setAuthError(result.error||"Could not verify PIN.");return}
+     sessionStorage.setItem("imazine-tab-unlocked","1");
+     setAuthenticated(true);setAuthPin("");await refresh();
+   }catch(e:any){setAuthError(e.message||"Could not verify PIN.")}
+ }
  useEffect(()=>{
    if(!selected)return;
    refreshFiles(selected);
@@ -194,6 +223,18 @@ export default function Home(){
 
  const pct=(d:Disk)=>Math.min(100,d.usedBytes/d.quotaBytes*100);
  const visibleFiles=files.filter((file)=>file.name.toLowerCase().includes(query.toLowerCase()));
+ if(!authReady||!authenticated)return <main className="authScreen"><form className="authCard" onSubmit={unlockDashboard}>
+   <img src="/Logo.png" alt="Imazine Us" className="authLogo"/>
+   <div className="eyebrow">PRIVATE STORAGE</div>
+   <h1>Enter your PIN</h1>
+   <p>Unlock your personal cloud dashboard.</p>
+   {!authReady?<div className="authLoading">Checking access…</div>:<>
+    <label className="field">Admin PIN<input autoFocus required inputMode="numeric" type="password" value={authPin} onChange={e=>setAuthPin(e.target.value)} placeholder="Enter your PIN"/></label>
+    {authError&&<div className="error authError">{authError}</div>}
+    <button className="primary submit" type="submit">Unlock dashboard</button>
+   </>}
+ </form></main>;
+
  return <main className="shell">
   <header className="topbar"><a className="brand" href="#"><img className="brandMark" src="/Logo.png" alt="Imazine Us" /></a><div className="topRight"><span className="secure"><i/> Private storage</span><button className="primary small" onClick={()=>setShowAdd(true)}>＋ Add New Disk</button></div></header>
   <section className="hero"><div><div className="eyebrow">YOUR PERSONAL CLOUD</div><h1>Everything in its <em>place.</em></h1><p>Manage your storage disks, keep files organized, and share them with a link.</p></div><div className="heroIcon"><div className="cloud">☁</div><span>IMAZINE <span>US</span></span></div></section>
