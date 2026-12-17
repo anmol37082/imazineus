@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { getServerDisk } from "@/lib/serverDisk";
 import { DISK_QUOTA_BYTES } from "@/lib/types";
 import { abortMultipart, deleteObjectVersions, initiateMultipart, presignPut } from "@/lib/storage";
+import { requireAdminSession } from "@/lib/adminSession";
 
 export const runtime = "nodejs";
 const MULTIPART_THRESHOLD = 100 * 1024 * 1024;
@@ -18,6 +19,7 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ diskId: string }> },
 ) {
+  const authError = requireAdminSession(_request); if (authError) return authError;
   try {
     const { diskId } = await params;
     const loaded = await getServerDisk(diskId);
@@ -55,6 +57,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ diskId: string }> },
 ) {
+  const authError = requireAdminSession(request); if (authError) return authError;
   try {
     const { diskId } = await params;
     const loaded = await getServerDisk(diskId);

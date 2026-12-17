@@ -4,13 +4,16 @@ import { getDb } from "@/lib/db";
 import { encryptSecret } from "@/lib/crypto";
 import { DISK_QUOTA_BYTES } from "@/lib/types";
 import { configureBucketCors } from "@/lib/storage";
+import { requireAdminSession } from "@/lib/adminSession";
 export const runtime = "nodejs";
-export async function GET(){
+export async function GET(request:NextRequest){
+ const authError=requireAdminSession(request);if(authError)return authError;
  try { const db=await getDb(); const docs=await db.collection("disks").find({}, {projection:{encryptedAppKey:0,keyId:0,endpoint:0}}).sort({createdAt:1}).toArray();
  return NextResponse.json({disks:docs.map(d=>({...d,_id:String(d._id)}))}); }
  catch(e){return NextResponse.json({error:"Database connection failed. Check MONGODB_URI."},{status:500})}
 }
 export async function POST(req:NextRequest){
+ const authError=requireAdminSession(req);if(authError)return authError;
  try{
   const body=await req.json(); const {name,bucketName,endpoint,keyId,applicationKey}=body;
   if(![name,bucketName,endpoint,keyId,applicationKey].every((v)=>typeof v==="string"&&v.trim())) return NextResponse.json({error:"Please complete all fields."},{status:400});

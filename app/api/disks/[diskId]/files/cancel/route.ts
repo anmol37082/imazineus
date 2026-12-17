@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
 import { getServerDisk } from "@/lib/serverDisk";
 import { abortMultipart } from "@/lib/storage";
+import { requireAdminSession } from "@/lib/adminSession";
 
 export const runtime = "nodejs";
 
@@ -10,6 +11,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ diskId: string }> },
 ) {
+  const authError = requireAdminSession(request); if (authError) return authError;
   try {
     const { diskId } = await params;
     const loaded = await getServerDisk(diskId);

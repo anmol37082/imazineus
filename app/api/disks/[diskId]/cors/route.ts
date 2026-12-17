@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerDisk } from "@/lib/serverDisk";
 import { configureBucketCors } from "@/lib/storage";
+import { requireAdminSession } from "@/lib/adminSession";
 
 export const runtime = "nodejs";
 
 export async function POST(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ diskId: string }> },
 ) {
+  const authError = requireAdminSession(request); if (authError) return authError;
   try {
     const { diskId } = await params;
     const loaded = await getServerDisk(diskId);

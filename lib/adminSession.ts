@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export const ADMIN_SESSION_COOKIE = "imazine_admin_session";
 const SESSION_TTL_SECONDS = 12 * 60 * 60;
@@ -21,4 +21,10 @@ export function hasAdminSession(request: NextRequest) {
   const expected = sign(expiresAt);
   if (!expected || signature.length !== expected.length) return false;
   return timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+}
+
+export function requireAdminSession(request: NextRequest) {
+  return hasAdminSession(request)
+    ? null
+    : NextResponse.json({ error: "Admin PIN required." }, { status: 401 });
 }
