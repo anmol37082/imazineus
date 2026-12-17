@@ -43,6 +43,10 @@ export default function Home(){
    try{
      const r=await fetch("/api/disks");
      const j=await jsonResponse(r);
+     if(r.status===401){
+       sessionStorage.removeItem("imazine-tab-unlocked");
+       setAuthenticated(false);setAuthReady(true);setError("");return;
+     }
      if(!r.ok)throw new Error(j.error||"Could not load disks");
      setDisks(j.disks||[]);
      if(selected)setSelected((j.disks||[]).find((disk:Disk)=>disk._id===selected._id)||null);
