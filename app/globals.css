@@ -55,3 +55,17 @@ footer{margin-top:44px;border-top:1px solid var(--line)}
 .authLogo{display:block;width:min(220px,100%);height:49px;object-fit:contain;object-position:center;margin:0 auto 48px}
 .authCard h1{font-size:30px;margin:10px 0 4px}.authCard>p{font-size:13px;color:var(--muted);margin:0 0 22px}.authCard .field{margin:18px 0}.authError{margin:0 0 14px}.authLoading{padding:24px 0;color:var(--muted);font-size:13px}
 @media(max-width:480px){.authCard{padding:26px 22px}.authLogo{width:min(190px,100%);height:43px}}
+
+@media(max-width:760px){
+ .topbar{height:auto;min-height:78px;padding:8px 0;gap:10px}
+ .brand{transform:none;flex:0 1 auto;min-width:0}
+ .brandMark{width:min(240px,46vw);height:auto;max-height:58px;object-fit:contain}
+ .topRight{transform:none;flex:0 0 auto;gap:8px}
+ .secure{display:none}
+ .small{white-space:nowrap;padding:10px 12px;font-size:11px}
+}
+@media(max-width:380px){
+ .brandMark{width:43vw;max-height:48px}
+ .topbar{gap:6px}
+ .small{padding:9px 9px;font-size:10px}
+}
