@@ -33,14 +33,14 @@ function cleanFilename(name: string) {
 type ArchiveFile = { name: string; objectKey: string };
 
 async function* zipStream(files: ArchiveFile[], client: ReturnType<typeof s3Client>, bucketName: string) {
-  let offset = 0n;
+  let offset = BigInt(0);
   const directory: Array<{ name: Buffer; crc: number; size: bigint; offset: bigint }> = [];
   const emit = (chunk: Buffer) => { offset += BigInt(chunk.length); return chunk; };
 
   for (const file of files) {
     const name = Buffer.from(file.name, "utf8");
     const localOffset = offset;
-    const localExtra = Buffer.concat([u16(1), u16(16), u64(0n), u64(0n)]);
+    const localExtra = Buffer.concat([u16(1), u16(16), u64(BigInt(0)), u64(BigInt(0))]);
     const localHeader = Buffer.concat([
       u32(0x04034b50), u16(45), u16(0x0808), u16(0), u16(0), u16(0),
       u32(0), u32(0xffffffff), u32(0xffffffff), u16(name.length), u16(localExtra.length), name, localExtra,
@@ -50,7 +50,7 @@ async function* zipStream(files: ArchiveFile[], client: ReturnType<typeof s3Clie
     const response = await client.send(new GetObjectCommand({ Bucket: bucketName, Key: file.objectKey }));
     if (!response.Body) throw new Error(`Could not read ${file.name}`);
     let crc = 0xffffffff;
-    let size = 0n;
+    let size = BigInt(0);
     for await (const chunk of response.Body as AsyncIterable<Uint8Array>) {
       const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       crc = updateCrc(crc, bytes);
@@ -77,7 +77,7 @@ async function* zipStream(files: ArchiveFile[], client: ReturnType<typeof s3Clie
   const directorySize = offset - directoryOffset;
   const zip64Offset = offset;
   yield emit(Buffer.concat([
-    u32(0x06064b50), u64(44n), u16(45), u16(45), u32(0), u32(0),
+    u32(0x06064b50), u64(BigInt(44)), u16(45), u16(45), u32(0), u32(0),
     u64(BigInt(directory.length)), u64(BigInt(directory.length)), u64(directorySize), u64(directoryOffset),
   ]));
   yield emit(Buffer.concat([u32(0x07064b50), u32(0), u64(zip64Offset), u32(1)]));
