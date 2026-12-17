@@ -26,6 +26,7 @@ export default function Home(){
  const [query,setQuery]=useState("");
  const [expiry,setExpiry]=useState("never");
  const [uploading,setUploading]=useState(false);
+ const [downloading,setDownloading]=useState(false);
  const [uploadProgress,setUploadProgress]=useState(0);
  const [selectedIds,setSelectedIds]=useState<string[]>([]);
  const [clearOpen,setClearOpen]=useState(false);
@@ -225,6 +226,16 @@ export default function Home(){
    navigator.clipboard.writeText(link).then(()=>setError("Share link copied."));
  }
 
+ function downloadSelected(){
+   if(!selected||downloading)return;
+   const chosen=files.filter(file=>selectedIds.includes(file._id));
+   if(!chosen.length)return;
+   setDownloading(true);
+   const ids=chosen.map(file=>file._id).join(",");
+   window.location.assign(`/api/disks/${selected._id}/download?ids=${encodeURIComponent(ids)}`);
+   window.setTimeout(()=>setDownloading(false),2500);
+ }
+
  const pct=(d:Disk)=>Math.min(100,d.usedBytes/d.quotaBytes*100);
  const visibleFiles=files.filter((file)=>file.name.toLowerCase().includes(query.toLowerCase()));
  if(!authReady||!authenticated)return <main className="authScreen"><form className="authCard" onSubmit={unlockDashboard}>
@@ -258,6 +269,7 @@ export default function Home(){
    <div className="fileActions">
     <input ref={fileInput} type="file" multiple hidden onChange={e=>{if(e.target)uploadFiles(e.target)}}/>
     <button className="primary" disabled={uploading} onClick={()=>fileInput.current?.click()}>＋ Upload Files</button>
+    <button className="secondary" disabled={!files.some(file=>selectedIds.includes(file._id))||downloading} onClick={downloadSelected}>{downloading?"Preparing ZIP…":`Download Selected (${files.filter(file=>selectedIds.includes(file._id)).length})`}</button>
     <button className="secondary" onClick={()=>refreshFiles(selected)}>↻ Refresh</button>
     <button className="dangerButton" onClick={()=>{setClearOpen(true);setClearMode("");setClearPin("");setAllConfirm("")}}>Clear Storage</button>
     <input className="fileSearch" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search files"/>
