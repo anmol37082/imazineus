@@ -224,7 +224,7 @@ export default function Home(){
  const pct=(d:Disk)=>Math.min(100,d.usedBytes/d.quotaBytes*100);
  const visibleFiles=files.filter((file)=>file.name.toLowerCase().includes(query.toLowerCase()));
  if(!authReady||!authenticated)return <main className="authScreen"><form className="authCard" onSubmit={unlockDashboard}>
-   <img src="/Logo.png" alt="Imazine Us" className="authLogo"/>
+   <img src="/Logo-trim.png" alt="Imazine Us" className="authLogo"/>
    <div className="eyebrow">PRIVATE STORAGE</div>
    <h1>Enter your PIN</h1>
    <p>Unlock your personal cloud dashboard.</p>
